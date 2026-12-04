@@ -23,3 +23,17 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+
+// jsdom's URL.createObjectURL is not usable in tests (jsdom >= 31 removed the
+// Blob internals it relies on), so the image-export path cannot exercise the
+// real implementation. Install a deterministic stub for the tests.
+Object.defineProperty(globalThis.URL, 'createObjectURL', {
+  value: () => 'blob:mock',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(globalThis.URL, 'revokeObjectURL', {
+  value: () => undefined,
+  writable: true,
+  configurable: true,
+});
